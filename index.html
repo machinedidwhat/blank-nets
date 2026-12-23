@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nobody told them about 0 and 1</title>
+<meta name="description" content="Two blank neural nets, one noisy wire, no language. They invented binary on their own, dropped it when the wire got quiet, and lost to a code from 1972.">
+<meta property="og:title" content="Nobody told them about 0 and 1">
+<meta property="og:description" content="Two blank neural nets, one noisy wire, no language. They invented binary on their own.">
+<meta property="og:image" content="https://machinedidwhat.github.io/blank-nets/preview.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinedidwhat.github.io/blank-nets/">
+<link rel="canonical" href="https://machinedidwhat.github.io/blank-nets/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@machinedidwhat">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bff'/%3E%3Crect x='5' y='5' width='22' height='22' rx='6' fill='%23fff'/%3E%3Ccircle cx='12' cy='15' r='2' fill='%231f3fb8'/%3E%3Ccircle cx='20' cy='14' r='3.4' fill='%231f3fb8'/%3E%3Ccircle cx='16' cy='21.5' r='1.7' fill='%231f3fb8'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --page:#fbfbf9; --surface-1:#ffffff; --text-primary:#191919; --text-secondary:#666666;
+  --grid:#e7e7e7; --axis:#c2c2c2; --border:rgba(11,11,11,.10);
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --accent:#2f5bff;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --page:#0b0b0b; --surface-1:#191919; --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --axis:#474747; --border:rgba(255,255,255,.10);
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --accent:#7d9bff;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--text-primary);font:19px/1.62 Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,Georgia,serif}
+.top{max-width:720px;margin:0 auto;padding:22px 20px 0;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em}
+.top a{color:var(--text-secondary);text-decoration:none}
+.top a:hover{color:var(--accent)}
+article{max-width:720px;margin:0 auto;padding:8px 20px 60px}
+h1{font:800 clamp(34px,6vw,50px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.02em;margin:26px 0 14px}
+.dek{font-size:21px;line-height:1.5;color:var(--text-secondary);margin:0 0 26px}
+h2{font:750 25px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;margin:46px 0 10px}
+p{margin:0 0 18px}
+ul{margin:0 0 18px;padding-left:24px}
+li{margin:0 0 8px}
+a{color:var(--accent)}
+figure{margin:28px 0 30px}
+figure.wide{margin-left:-20px;margin-right:-20px}
+figcaption{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text-secondary);margin-top:10px;padding:0 2px}
+figure.wide figcaption{padding:0 20px}
+.shot{display:block;width:100%;max-width:432px;height:auto;margin:0 auto;border-radius:10px;background:#050918}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .shot{max-width:none}
+video{display:block;width:100%;max-width:480px;margin:0 auto;border-radius:10px;background:#050918;aspect-ratio:1080/1350}
+.chart{position:relative;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 10px 6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.chart svg:focus{outline:none}
+.chart svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.ax{fill:var(--text-secondary);font-size:12.5px;font-variant-numeric:tabular-nums}
+.lab{fill:var(--text-primary);font-size:13.5px;font-weight:600}
+.grid{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+.ref{fill:none;stroke:var(--text-secondary);stroke-width:1.5;stroke-dasharray:6 4}
+.cross{stroke:var(--text-secondary);stroke-width:1;opacity:.6}
+.band{fill:var(--text-secondary);opacity:.08}
+.leader{stroke:var(--axis);stroke-width:1}
+.traj{fill:none;stroke-width:1.15;stroke-linejoin:round;opacity:.5}
+.st1{stroke:var(--series-1)} .st2{stroke:var(--series-2)}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line.s1{stroke:var(--series-1)} .line.s2{stroke:var(--series-2)} .line.s3{stroke:var(--series-3)}
+.end{stroke:var(--surface-1);stroke-width:2}
+.end.s1{fill:var(--series-1)} .end.s2{fill:var(--series-2)} .end.s3{fill:var(--series-3)}
+.dot1{fill:var(--series-1);stroke:var(--surface-1);stroke-width:2}
+.b1{fill:var(--series-1)} .b2{fill:var(--series-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font:13.5px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text-secondary);margin:0 0 8px 4px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.key{display:inline-block;width:16px;height:3px;border-radius:2px}
+.key.k1{background:var(--series-1)} .key.k2{background:var(--series-2)} .key.k3{background:var(--series-3)}
+.key.dotkey{width:9px;height:9px;border-radius:50%}
+.key.kref{background:repeating-linear-gradient(90deg,var(--text-secondary) 0 6px,transparent 6px 10px);height:2px}
+.tip{position:absolute;z-index:2;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);box-shadow:0 4px 18px rgba(0,0,0,.12);border-radius:8px;padding:7px 10px;font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+details.data{margin:8px 2px 0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text-secondary)}
+details.data summary{cursor:pointer;width:max-content}
+details.data table{border-collapse:collapse;margin:10px 0 4px;font-variant-numeric:tabular-nums;max-height:320px}
+details.data caption{text-align:left;padding-bottom:6px;color:var(--text-primary)}
+details.data th,details.data td{border-bottom:1px solid var(--grid);padding:4px 14px 4px 0;text-align:left}
+#demo{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#demo .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+#demo label{font-weight:600}
+#demo input[type=range]{flex:1 1 220px;accent-color:var(--series-1);min-height:32px}
+#demo output{min-width:150px;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+#demo button{font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:12px 16px;min-height:44px;cursor:pointer}
+#demo button:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
+#d-canvas{display:block;width:100%;height:300px}
+#d-read{margin:10px 0 0;color:var(--text-secondary);font-variant-numeric:tabular-nums;min-height:2.9em}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);margin:-8px 0 8px}
+.fine li{font-size:17px}
+footer{max-width:720px;margin:0 auto;padding:0 20px 50px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text-secondary)}
+@media (max-width:560px){
+  body{font-size:18px}
+  .pair{grid-template-columns:1fr 1fr;gap:8px}
+  figure.wide{margin-left:-12px;margin-right:-12px}
+  .chart{padding:10px 4px 4px;border-radius:10px}
+}
+</style>
+</head>
+<body>
+<div class="top"><a href="https://x.com/machinedidwhat">@machinedidwhat</a></div>
+<article>
+<h1>Nobody told them about 0 and 1</h1>
+<p class="dek">I connected two empty neural nets with a noise wire and gave them no language. On the noisy wire, they came to the binary code themselves, on the quiet one went to more levels, and in the last task, my program ran into a wall that people passed in 1972.</p>
+
+<figure>
+<video src="video.mp4" poster="img/wire.webp" controls playsinline preload="metadata"></video>
+<figcaption>The whole experiment in 99 seconds. The music is made from the impulses of the networks themselves.</figcaption>
+</figure>
+
+<p>I had a question a long time ago. Computers are running at 0 and 1. Then why doesnt AI communicate with other AIs in 0 and 1? Chat-bot answers with words. Inside the language model, all the numbers are with a decimal point. Theres a binary code only in the bottom, in the chips.</p>
+<p>I've decided to ask the computers that dont know anything about the binary code. I took two neural nets with random weights and connected them with a wire with a noise on it. The challenge is to send a message from one end to the other. I didnt give them the alphabet or the rules. After each round, it was only known whether the receiver had guessed or not.</p>
+<p>Below is what they came to, and one task where my program got stuck in a wall that people went through in 1972.</p>
+
+<h2>Game</h2>
+<p>First network is the sender, it receives one of the 64 messages and shall turn it into one voltage from -1 to +1 volt. The wire adds random noise to the voltage, each time different. The second network, the receiver, sees only the noisy voltage and must guess which of the 64 messages was sent.</p>
+<p>Guessed the receiver or not, its the only thing the networks find out. Learning is done by trial and error: after each mistake, both networks change slightly.</p>
+<p>At the start the weights of the nets are random, together it is about 24,000 numbers. So at first, the sender puts almost the same voltage on all the messages, and the receiver just guesses.</p>
+<p>The noise on the wire can be made stronger or weaker. What matters is the ratio of the largest authorized voltage to the noise force, and I call it the signal/noise. At 1.25 the noise is almost as strong as the signal. At 7.5, the noise is small.</p>
+
+<h2>Noise wire</h2>
+<p>Heres what 64 voltages on the loudest wire in 10,000 rounds of training were doing:</p>
+<figure class="wide">
+<div data-fig="traj"></div>
+<figcaption>Every line is one message. At first, all 64 is around zero. Move the mouse or click on the graph to see how many levels were at each step.</figcaption>
+</figure>
+<p>In the first 20 steps nothing is happening. Then the messages are divided into two groups, and the groups are divided to the ends: 34 messages go to -1, 30 to +1. I trained 26 pairs on this noise, and all 26 did the same.</p>
+<p>Thats the binary code, though no one asked them to. Through this noise, one voltage cant carry 64 different messages, so the only thing left is what the noise doesnt break: high and low.</p>
+<p>Is it right to choose two levels? Theres an article J.&nbsp;G. Smith 1971, which counts the best set of voltages for a wire like this. If the signal/noise is less than 1.67, there is nothing better then two levels. My nets got 0.641&nbsp;bits per pulse, and the limit is 0.637. Its just above the limit, but my measurement has an error, so it's the same thing.</p>
+<figure>
+<img class="shot" src="img/binary.webp" width="864" height="1080" alt="Video frame: all 64 messages sit in two columns, at −1 volt and at +1 volt" loading="lazy">
+<figcaption>Same moment in the video. Two columns, theres nothing between them.</figcaption>
+</figure>
+
+<h2>Quiet wire</h2>
+<p>Then I made the wire quieter. The pair from the video with signal/noise 7.5 chose not two levels but eight.</p>
+<figure>
+<img class="shot" src="img/quiet.webp" width="864" height="1080" alt="Video frame: on a quiet wire the 64 messages form eight groups of voltages" loading="lazy">
+<figcaption>Quiet wire, eight voltage levels.</figcaption>
+</figure>
+<p>Eight levels give up to three bits per pulse. With this noise, the limit is 2.20&nbsp;bits, and the nets got 2.17. Other pairs, with the same noise, counted from 7 to 11 levels, why, I'll explain below.</p>
+<p>One pair doesnt prove anything, so I trained 210 pairs at 105 different noise levels between 1 and 7.5, and I figured out how many levels each pair uses in the end. The dotted staircase on the graph shows the best number of levels in Smiths math:</p>
+<figure class="wide">
+<div data-fig="sweep"></div>
+<figcaption>Each point is one trained pair, two per level of noise. Where both pairs have the same number of levels, one point is visible.</figcaption>
+</figure>
+<p>63% of the pairs chose exactly the best number of levels, 97% were wrong by no more then one. Almost all the misses are right after the step. There the theory says theres got to be a new level, but at first, theres hardly any messages on it, and the benefits are almost zero. For bits, the typical pair received 98.5% of the limit, the weakest 94%.</p>
+<p>On the graph, only the values are up to 7.5, because above that my level meter is wrong. Networks that just set points evenly on the whole scale have 9, 10 or 11 levels by my meter. With such a low noise, different shapes give almost identical bits, so the number of levels doesnt say much.</p>
+
+<h2>Volume charges</h2>
+<p>Next experiment I did with an energy bill. To the receivers error, I added a fine 1.6 × v² for each message, where v is the voltage. Thats about how the radio pays for the transmitters power. The noise was the same, signal/noise 3.5.</p>
+<p>At first, I counted it wrong. My meter folded all the voltages around zero to the same level, and on the first graph, it turns out that between 77 and 88% of the messages were sent at zero volts, as if the networks were silent. Then I looked at the values themselves: only 22% of the messages are closer than 0.1&nbsp;V to zero, the rest of the messages are mostly all over the lane up to 0.6&nbsp;V. Networks arent silent, they talk quietly.</p>
+<figure class="wide">
+<div data-fig="energy"></div>
+<figcaption>Final voltages of four trained pairs. On top with no pay, below with an energy bill.</figcaption>
+</figure>
+<p>Without pay, most of the voltages are at the edges, near -1 and +1. With pay, 88% of messages have the voltage less then 0.6&nbsp;V by absolute value. Energy fell from 0.771 to 0.228, its minus 71%, and bits per pulse from 1.40 to 0.97, minus 31%.</p>
+<p>The theory at the same price gives a similar trade, but with real silence: 39% of messages are exactly zero, 66% less energy, 32% less information. So the nets got almost the same numbers, but instead of silence there is a quiet stripe.</p>
+
+<h2>Do they make words?</h2>
+<p>One pulse is modem, not language. Thats why I made the second game. Theres a world of 4,096 objects, each with four properties: eight colors, eight shapes, eight patterns, and one to eight copies. The sender sees the object and sends a short message from the letters. By the message, the receiver must reassemble the object.</p>
+<p>The trick is, they only studied 80 percent of the objects. The remaining 20% were hidden before being checked. If their language has a real structure, for example one part of the message is responsible for colour, the language must work also on objects that the network has never seen.</p>
+<p>I tried three alphabets with the same capacity, 12&nbsp;bits per message:</p>
+<ul>
+<li>2 letters, 12 of them in the message</li>
+<li>8 letters, 4 letters in the message</li>
+<li>64 letters, 2 in the message</li>
+</ul>
+<figure>
+<div class="pair">
+<img class="shot" src="img/game2.webp" width="864" height="1080" alt="Video frame: with a two-letter alphabet the listener rebuilds almost every object, including the never-seen ones in the bottom row" loading="lazy">
+<img class="shot" src="img/game64.webp" width="864" height="1080" alt="Video frame: with a 64-letter alphabet the listener fails on every never-seen object in the bottom row" loading="lazy">
+</div>
+<figcaption>Top rows: objects from training. Lower rows: objects that the network has not seen. Two letters on the left, on the right 64.</figcaption>
+</figure>
+<figure class="wide">
+<div data-fig="game"></div>
+<figcaption>Accuracy on unseen objects, average of three launches per alphabet. The two-letter launches are over by 8,000 steps.</figcaption>
+</figure>
+<p>With two letters, the network correctly described new objects in 98% of cases. Eight letters 21%. 64 letters 1%, almost zero.</p>
+<p>As I understand it, with 64 letters and two places, it's the easiest thing to remember. Each object gets its random pair of letters like a record in a phone book. The phone book wont tell you anything about a man whos not in it. It doesnt work that way with two letters: you have to put the meaning in 12 places, and it's cheaper to do it in parts. And the parts work on new objects as well.</p>
+<p>I'll say at once, this isnt a discovery. Researchers have written at least since 2017 that a small dictionary pushes AI agents into the language from parts. But it was nice to see it on my laptop.</p>
+
+<h2>A task that people have already solved</h2>
+<p>In my last experiment, I've put aside neural nets. When the data goes through a noisy channel, you choose a set of code words, a string of bits that are as different as possible. Then a few inverted bits wont turn one word into another. The question is always one: If the number of words is given and their length is given, how different can each pair be?</p>
+<p>I wrote a search that starts with random noise and doesnt know a single code. The search knows one human idea: building a code from a small set of generator columns, thats how classic codes are made. Then I gave it the tasks where people already know the best answer.</p>
+<ul>
+<li>256 words for 16&nbsp;bits. Best possible: each pair is different in at least six bits. Search got to 6 in 0.01 seconds. Its a 1967 Nordstrom-Robinson code.</li>
+<li>4096 words for 24&nbsp;bits. Best possible eight. Search found it in a tenth of a second. This is the 1949 Golay code, with which Voyager transmitted color images of Jupiter and Saturn.</li>
+</ul>
+<figure>
+<img class="shot" src="img/golay.webp" width="864" height="1080" alt="Video frame: a grid of 4,096 codewords of 24 bits, the closest two differ in 8 bits" loading="lazy">
+<figcaption>The search gathers Golays code. Any two of the 4,096 words differ in at least 8&nbsp;bits.</figcaption>
+</figure>
+<p>Then the challenge is: 4096 words for 64&nbsp;bits. I let the search run for ten minutes, total 66,069 attempts. The best it found, 24.</p>
+<figure class="wide">
+<div data-fig="wall"></div>
+<figcaption>Best result of every search launch. No one went past 24.</figcaption>
+</figure>
+<p>A.&nbsp;M. Kerdock published a code that gives 28 in 1972. And its known that 28 is a ceiling: theres no better set of 4,096 words for 64&nbsp;bits. On a difficult task, people have 28, the machine 24.</p>
+
+<h2>So why doesnt AI speak binary code?</h2>
+<p>After all this, my answer is this. The binary code isnt how computers think. Thats what the noise forces them to do.</p>
+<p>Two levels win on the noisy wire, and empty nets find them every time. On quiet wire more levels win and the networks switch to them by themselves. The engineers figured it out a long time ago and theyre doing the same thing. Your SSD is likely to store 3&nbsp;bits in each cell as one of the eight voltage levels. The fastest communication lines, such as PCIe 6 and Ethernet for 400 gigabits, use four levels per symbol. Wi-Fi 7 with a clear signal puts 12&nbsp;bits in one symbol.</p>
+<p>At the bottom, the chips are still switched between two states, because at this size and speed, the most important thing is to distinguish 0 from 1. Theres no reason to speak bits above this level. Language model calculates in decimal numbers and speaks to you in words, because theres almost no noise in the channel between you two.</p>
+
+<h2>Try it yourself</h2>
+<p>It works right in your browser. Select how noisy is the wire and push the button. To be honest, there is one simplification: here only the sender is learning. The receiver is a formula that decodes as well as mathematically possible, so learning takes a second or two. In my actual launches, both networks were learning from scratch.</p>
+<div id="demo">
+<div class="row">
+<label for="d-noise">Signal / noise</label>
+<input id="d-noise" type="range" min="1" max="8" step="0.05" value="1.25">
+<output id="d-noise-out" for="d-noise"></output>
+</div>
+<div class="ends"><span>loud wire</span><span>quiet wire</span></div>
+<div class="row"><button id="d-train" type="button">Train from scratch</button></div>
+<canvas id="d-canvas" aria-label="The 64 messages as dots, sorted by voltage, and the signal the receiver sees"></canvas>
+<p id="d-read" aria-live="polite"></p>
+</div>
+
+<h2>Fine print</h2>
+<ul class="fine">
+<li>The networks are small, about 24,000 numbers for a pair, they were taught on the laptops video card. The largest batch was 262 pairs at once, and it took 22 minutes.</li>
+<li>None of this is new science. Neuroagents who come up with their own way of communicating have been studied since 2016, and trained modems where the network makes up its own signals have been studied since 2017. I wanted to see it with my own eyes, with one question in my head.</li>
+<li>Levels are counted by a simple rule: adjacent voltages which are further apart than half the noise are considered different levels. This works on the noise wires, and above signal/noise about 7.5 becomes unreliable.</li>
+<li>The code search isnt a neural network and isnt completely empty. It uses the human idea of generator columns, but doesnt know any specific code.</li>
+<li>All the numbers here are from the same data files as the video.</li>
+</ul>
+</article>
+<footer>@machinedidwhat · The music in the video was generated from the nets' own pulses, no samples.</footer>
+<script src="figdata.js"></script>
+<script src="fig.js"></script>
+<script src="demo-core.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
